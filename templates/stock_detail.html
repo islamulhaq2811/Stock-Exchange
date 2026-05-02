@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}{{ stock.symbol }} - {{ stock.name }} - PSX Data Portal{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="stock-detail">
+    <!-- Stock Header -->
+    <div class="stock-header">
+        <div class="stock-title">
+            <h1>{{ stock.symbol }}</h1>
+            <p class="company-name">{{ stock.name }}</p>
+            <span class="sector-badge">{{ stock.sector }}</span>
+        </div>
+        <div class="stock-current">
+            <div class="current-price">Rs. {{ "{:.2f}".format(stock.price) }}</div>
+            <div class="price-change {% if stock.change >= 0 %}positive{% else %}negative{% endif %}">
+                <i class="fas fa-{% if stock.change >= 0 %}arrow-up{% else %}arrow-down{% endif %}"></i>
+                {{ "{:.2f}".format(stock.change) }}
+                ({{ "{:.2f}".format(stock.change_percent) }}%)
+            </div>
+        </div>
+    </div>
+
+    <!-- Trading Info Grid -->
+    <div class="trading-info">
+        <div class="info-card">
+            <span class="label">Open</span>
+            <span class="value">{{ "{:.2f}".format(stock.open) }}</span>
+        </div>
+        <div class="info-card">
+            <span class="label">Previous Close</span>
+            <span class="value">{{ "{:.2f}".format(stock.previous_close) }}</span>
+        </div>
+        <div class="info-card">
+            <span class="label">Day High</span>
+            <span class="value">{{ "{:.2f}".format(stock.high) }}</span>
+        </div>
+        <div class="info-card">
+            <span class="label">Day Low</span>
+            <span class="value">{{ "{:.2f}".format(stock.low) }}</span>
+        </div>
+        <div class="info-card">
+            <span class="label">Volume</span>
+            <span class="value">{{ "{:,.0f}".format(stock.volume) }}</span>
+        </div>
+        <div class="info-card">
+            <span class="label">Market Cap</span>
+            <span class="value">{{ stock.market_cap }}</span>
+        </div>
+    </div>
+
+    <!-- Price Chart -->
+    <div class="chart-section">
+        <h2><i class="fas fa-chart-line"></i> Price History (30 Days)</h2>
+        <div class="chart-container">
+            <canvas id="priceChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Related Stocks -->
+    <div class="related-stocks">
+        <h2><i class="fas fa-building"></i> Related Companies ({{ stock.sector }})</h2>
+        <div class="related-grid">
+            {% for rstock in related %}
+            <a href="/stock/{{ rstock.symbol }}" class="related-card">
+                <div class="related-symbol">{{ rstock.symbol }}</div>
+                <div class="related-name">{{ rstock.name[:30] }}{% if rstock.name|length > 30 %}...{% endif %}</div>
+                <div class="related-price">Rs. {{ "{:.2f}".format(rstock.price) }}</div>
+                <div class="related-change {% if rstock.change_percent >= 0 %}positive{% else %}negative{% endif %}">
+                    {{ "{:.2f}".format(rstock.change_percent) }}%
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="back-link">
+        <a href="/stocks" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Stocks List
+        </a>
+    </div>
+</div>
+
+<script>
+    // Prepare chart data
+    const historicalData = {{ historical_data | tojson }};
+    const labels = historicalData.map(d => d.date);
+    const prices = historicalData.map(d => d.price);
+
+    // Create the chart
+    const ctx = document.getElementById('priceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Stock Price (Rs.)',
+                data: prices,
+                borderColor: prices[0] <= prices[prices.length - 1] ? '#28a745' : '#dc3545',
+                backgroundColor: prices[0] <= prices[prices.length - 1] ? 'rgba(40, 167, 69, 0.1)' : 'rgba(220, 53, 69, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 2,
+                pointHoverRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Rs. ' + context.parsed.y.toFixed(2);
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        maxTicksLimit: 10
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

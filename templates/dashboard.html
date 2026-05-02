@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - PSX Data Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="page-header">
+        <h1><i class="fas fa-tachometer-alt"></i> Pakistan Stock Exchange Dashboard</h1>
+        <p class="subtitle">Real-time market overview (Learning Mode)</p>
+    </div>
+
+    <!-- Market Indices -->
+    <div class="indices-section">
+        <h2><i class="fas fa-chart-area"></i> Market Indices</h2>
+        <div class="indices-grid">
+            {% for name, data in indices.items() %}
+            <div class="index-card">
+                <div class="index-name">{{ name }}</div>
+                <div class="index-value">{{ "{:,.2f}".format(data.value) }}</div>
+                <div class="index-change {% if data.change >= 0 %}positive{% else %}negative{% endif %}">
+                    <i class="fas fa-{% if data.change >= 0 %}arrow-up{% else %}arrow-down{% endif %}"></i>
+                    {{ "{:.2f}".format(data.change) }} ({{ "{:.2f}".format(data.change_percent) }}%)
+                </div>
+                <div class="index-range">
+                    H: {{ "{:,.2f}".format(data.high) }} | L: {{ "{:,.2f}".format(data.low) }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Market Summary -->
+    <div class="market-summary">
+        <h2><i class="fas fa-exchange-alt"></i> Market Activity</h2>
+        <div class="summary-grid">
+            <div class="summary-item">
+                <span class="label">Advances</span>
+                <span class="value positive">{{ market_summary.advances }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">Declines</span>
+                <span class="value negative">{{ market_summary.declines }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">Unchanged</span>
+                <span class="value">{{ market_summary.unchanged }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">Total Volume</span>
+                <span class="value">{{ "{:,.0f}".format(market_summary.total_volume) }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">Total Value (PKR)</span>
+                <span class="value">{{ "{:,.0f}".format(market_summary.total_value) }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">Total Trades</span>
+                <span class="value">{{ "{:,.0f}".format(market_summary.total_trades) }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sector Performance -->
+    <div class="sector-section">
+        <h2><i class="fas fa-industry"></i> Sector Performance</h2>
+        <div class="sector-grid">
+            {% for sector, data in sectors.items() %}
+            <div class="sector-card">
+                <div class="sector-name">{{ sector }}</div>
+                <div class="sector-stats">
+                    <span class="stocks-count">{{ data.stocks }} stocks</span>
+                    <span class="avg-change {% if data.avg_change >= 0 %}positive{% else %}negative{% endif %}">
+                        {{ "{:.2f}".format(data.avg_change) }}%
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Top Lists -->
+    <div class="top-lists">
+        <div class="top-list-section">
+            <h2><i class="fas fa-arrow-up"></i> Top Gainers</h2>
+            <div class="stock-list">
+                {% for stock in top_gainers %}
+                <a href="/stock/{{ stock.symbol }}" class="stock-row">
+                    <div class="stock-info">
+                        <span class="symbol">{{ stock.symbol }}</span>
+                        <span class="name">{{ stock.name[:25] }}{% if stock.name|length > 25 %}...{% endif %}</span>
+                    </div>
+                    <div class="stock-price">
+                        <span class="price">Rs. {{ "{:.2f}".format(stock.price) }}</span>
+                        <span class="change positive">+{{ "{:.2f}".format(stock.change) }} ({{ "{:.2f}".format(stock.change_percent) }}%)</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="top-list-section">
+            <h2><i class="fas fa-arrow-down"></i> Top Losers</h2>
+            <div class="stock-list">
+                {% for stock in top_losers %}
+                <a href="/stock/{{ stock.symbol }}" class="stock-row">
+                    <div class="stock-info">
+                        <span class="symbol">{{ stock.symbol }}</span>
+                        <span class="name">{{ stock.name[:25] }}{% if stock.name|length > 25 %}...{% endif %}</span>
+                    </div>
+                    <div class="stock-price">
+                        <span class="price">Rs. {{ "{:.2f}".format(stock.price) }}</span>
+                        <span class="change negative">{{ "{:.2f}".format(stock.change) }} ({{ "{:.2f}".format(stock.change_percent) }}%)</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="top-list-section">
+            <h2><i class="fas fa-fire"></i> Most Active</h2>
+            <div class="stock-list">
+                {% for stock in most_active %}
+                <a href="/stock/{{ stock.symbol }}" class="stock-row">
+                    <div class="stock-info">
+                        <span class="symbol">{{ stock.symbol }}</span>
+                        <span class="name">{{ stock.name[:25] }}{% if stock.name|length > 25 %}...{% endif %}</span>
+                    </div>
+                    <div class="stock-price">
+                        <span class="price">Rs. {{ "{:.2f}".format(stock.price) }}</span>
+                        <span class="volume">Vol: {{ "{:,.0f}".format(stock.volume) }}</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Stocks - PSX Data Portal{% endblock %}
+
+{% block content %}
+<div class="stocks-page">
+    <div class="page-header">
+        <h1><i class="fas fa-list"></i> PSX Listed Stocks</h1>
+        <p class="subtitle">Browse all available stocks</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+        <form method="GET" class="filter-form">
+            <div class="filter-group">
+                <label>Search:</label>
+                <input type="text" name="search" value="{{ search }}" placeholder="Search symbol or name..." class="search-input">
+            </div>
+            <div class="filter-group">
+                <label>Sector:</label>
+                <select name="sector" onchange="this.form.submit()">
+                    <option value="All" {% if current_sector == 'All' %}selected{% endif %}>All Sectors</option>
+                    {% for sector in sectors %}
+                    <option value="{{ sector }}" {% if current_sector == sector %}selected{% endif %}>{{ sector }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="/stocks" class="btn btn-secondary">Clear</a>
+        </form>
+    </div>
+
+    <!-- Stocks Table -->
+    <div class="stocks-table-container">
+        <table class="stocks-table">
+            <thead>
+                <tr>
+                    <th>Symbol</th>
+                    <th>Company Name</th>
+                    <th>Sector</th>
+                    <th>Price (Rs.)</th>
+                    <th>Change</th>
+                    <th>% Change</th>
+                    <th>Volume</th>
+                    <th>Market Cap</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stock in stocks %}
+                <tr>
+                    <td><strong>{{ stock.symbol }}</strong></td>
+                    <td>{{ stock.name }}</td>
+                    <td><span class="sector-badge">{{ stock.sector }}</span></td>
+                    <td class="price">{{ "{:.2f}".format(stock.price) }}</td>
+                    <td class="{% if stock.change >= 0 %}positive{% else %}negative{% endif %}">
+                        {{ "{:.2f}".format(stock.change) }}
+                    </td>
+                    <td class="{% if stock.change_percent >= 0 %}positive{% else %}negative{% endif %}">
+                        <i class="fas fa-{% if stock.change_percent >= 0 %}arrow-up{% else %}arrow-down{% endif %}"></i>
+                        {{ "{:.2f}".format(stock.change_percent) }}%
+                    </td>
+                    <td>{{ "{:,.0f}".format(stock.volume) }}</td>
+                    <td>{{ stock.market_cap }}</td>
+                    <td>
+                        <a href="/stock/{{ stock.symbol }}" class="btn btn-sm btn-primary">View</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="stocks-summary">
+        <p>Showing <strong>{{ stocks|length }}</strong> stocks</p>
+    </div>
+</div>
+{% endblock %}

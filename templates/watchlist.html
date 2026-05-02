@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Watchlist - PSX Data Portal{% endblock %}
+
+{% block content %}
+<div class="watchlist-page">
+    <div class="page-header">
+        <h1><i class="fas fa-star"></i> My Watchlist</h1>
+        <p class="subtitle">Stocks you're tracking</p>
+    </div>
+
+    {% if stocks %}
+    <div class="watchlist-grid">
+        {% for stock in stocks %}
+        <div class="watchlist-card">
+            <div class="card-header">
+                <div class="stock-title">
+                    <h3>{{ stock.symbol }}</h3>
+                    <p>{{ stock.name[:35] }}{% if stock.name|length > 35 %}...{% endif %}</p>
+                </div>
+                <span class="sector-badge">{{ stock.sector }}</span>
+            </div>
+            <div class="card-body">
+                <div class="price-section">
+                    <span class="price">Rs. {{ "{:.2f}".format(stock.price) }}</span>
+                    <span class="change {% if stock.change >= 0 %}positive{% else %}negative{% endif %}">
+                        <i class="fas fa-{% if stock.change >= 0 %}arrow-up{% else %}arrow-down{% endif %}"></i>
+                        {{ "{:.2f}".format(stock.change_percent) }}%
+                    </span>
+                </div>
+                <div class="stock-stats">
+                    <div class="stat">
+                        <span class="label">Volume</span>
+                        <span class="value">{{ "{:,.0f}".format(stock.volume) }}</span>
+                    </div>
+                    <div class="stat">
+                        <span class="label">Market Cap</span>
+                        <span class="value">{{ stock.market_cap }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="/stock/{{ stock.symbol }}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-chart-line"></i> Details
+                </a>
+                <button class="btn btn-secondary btn-sm" onclick="removeFromWatchlist('{{ stock.symbol }}')">
+                    <i class="fas fa-trash"></i> Remove
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-star"></i>
+        <h3>Your watchlist is empty</h3>
+        <p>Start tracking stocks by adding them to your watchlist.</p>
+        <a href="/stocks" class="btn btn-primary">Browse Stocks</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function removeFromWatchlist(symbol) {
+        // In a real app, this would make an API call
+        alert('In a real app, this would remove ' + symbol + ' from your watchlist');
+    }
+</script>
+{% endblock %}

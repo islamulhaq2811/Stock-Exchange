@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Portfolio - PSX Data Portal{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="portfolio-page">
+    <div class="page-header">
+        <h1><i class="fas fa-briefcase"></i> My Portfolio</h1>
+        <p class="subtitle">Track your investments</p>
+    </div>
+
+    <!-- Portfolio Summary -->
+    <div class="portfolio-summary">
+        <div class="summary-card">
+            <div class="summary-label">Total Investment</div>
+            <div class="summary-value">Rs. {{ "{:,.2f}".format(total_investment) }}</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-label">Current Value</div>
+            <div class="summary-value">Rs. {{ "{:,.2f}".format(total_current_value) }}</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-label">Total Gain/Loss</div>
+            <div class="summary-value {% if total_gain_loss >= 0 %}positive{% else %}negative{% endif %}">
+                {{ '+' if total_gain_loss >= 0 else '' }}Rs. {{ "{:,.2f}".format(total_gain_loss) }}
+                <small>({{ "{:.2f}".format(total_gain_loss_percent) }}%)</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="portfolio-charts">
+        <div class="chart-card">
+            <h3>Portfolio Allocation</h3>
+            <div class="chart-container small">
+                <canvas id="allocationChart"></canvas>
+            </div>
+        </div>
+        <div class="chart-card">
+            <h3>Performance</h3>
+            <div class="chart-container small">
+                <canvas id="performanceChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Holdings Table -->
+    <div class="holdings-section">
+        <h2><i class="fas fa-list"></i> Holdings</h2>
+        <div class="holdings-table-container">
+            <table class="holdings-table">
+                <thead>
+                    <tr>
+                        <th>Symbol</th>
+                        <th>Company</th>
+                        <th>Sector</th>
+                        <th>Shares</th>
+                        <th>Avg. Price</th>
+                        <th>Current Price</th>
+                        <th>Current Value</th>
+                        <th>Gain/Loss</th>
+                        <th>% Return</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in portfolio %}
+                    <tr>
+                        <td><strong>{{ item.symbol }}</strong></td>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.sector }}</td>
+                        <td>{{ item.shares }}</td>
+                        <td>{{ "{:.2f}".format(item.avg_price) }}</td>
+                        <td>{{ "{:.2f}".format(item.price) }}</td>
+                        <td>Rs. {{ "{:,.2f}".format(item.current_value) }}</td>
+                        <td class="{% if item.gain_loss >= 0 %}positive{% else %}negative{% endif %}">
+                            {{ '+' if item.gain_loss >= 0 else '' }}Rs. {{ "{:,.2f}".format(item.gain_loss) }}
+                        </td>
+                        <td class="{% if item.gain_loss_percent >= 0 %}positive{% else %}negative{% endif %}">
+                            {{ '+' if item.gain_loss_percent >= 0 else '' }}{{ "{:.2f}".format(item.gain_loss_percent) }}%
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Portfolio data
+    const portfolioData = {{ portfolio | tojson }};
+
+    // Allocation Chart
+    const allocationCtx = document.getElementById('allocationChart').getContext('2d');
+    new Chart(allocationCtx, {
+        type: 'doughnut',
+        data: {
+            labels: portfolioData.map(p => p.symbol),
+            datasets: [{
+                data: portfolioData.map(p => p.current_value),
+                backgroundColor: [
+                    '#3498db', '#e74c3c', '#2ecc71', '#f39c12',
+                    '#9b59b6', '#1abc9c', '#e67e22', '#34495e'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        boxWidth: 12
+                    }
+                }
+            }
+        }
+    });
+
+    // Performance Chart
+    const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+    new Chart(performanceCtx, {
+        type: 'bar',
+        data: {
+            labels: portfolioData.map(p => p.symbol),
+            datasets: [{
+                label: 'Gain/Loss %',
+                data: portfolioData.map(p => p.gain_loss_percent),
+                backgroundColor: portfolioData.map(p =>
+                    p.gain_loss_percent >= 0 ? 'rgba(40, 167, 69, 0.7)' : 'rgba(220, 53, 69, 0.7)'
+                ),
+                borderColor: portfolioData.map(p =>
+                    p.gain_loss_percent >= 0 ? '#28a745' : '#dc3545'
+                ),
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PSX Data Portal{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <i class="fas fa-chart-line"></i>
+                <span>PSX Portal</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="/" class="{% if request.path == '/' %}active{% endif %}">
+                    <i class="fas fa-home"></i> Dashboard
+                </a></li>
+                <li><a href="/stocks" class="{% if '/stock' in request.path %}active{% endif %}">
+                    <i class="fas fa-list"></i> Stocks
+                </a></li>
+                <li><a href="/portfolio" class="{% if request.path == '/portfolio' %}active{% endif %}">
+                    <i class="fas fa-briefcase"></i> Portfolio
+                </a></li>
+                <li><a href="/watchlist" class="{% if request.path == '/watchlist' %}active{% endif %}">
+                    <i class="fas fa-star"></i> Watchlist
+                </a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>© 2024 PSX Learning Portal. Built for educational purposes.</p>
+            <p class="disclaimer">Data is simulated for learning. Not for actual trading.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
